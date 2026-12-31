@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Machine Learning + Statistics | scikit-learn learning path</title>
+<style>
+    :root {
+        --ink: #122b3c;
+        --muted: #455d6d;
+        --line: #dce5ea;
+        --teal: #056960;
+        --mint: #e0f5ef;
+        --gold: #814708;
+        --cream: #fff8e9;
+        --paper: #f4f7f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, ul, ol { margin: 0; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid #2886ba; outline-offset: 3px; }
+    .wrap { width: min(1160px, 92%); margin: auto; }
+    header {
+        background: radial-gradient(ellipse at 82% 100%, #154453, transparent 53%), #0d2335;
+        color: white;
+    }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 188px; }
+    .eyebrow, nav h2, .tag {
+        font-size: .72rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .14em;
+    }
+    .eyebrow { display: flex; align-items: center; gap: 13px; color: #98e6d7; }
+    .eyebrow::before { content: ""; width: 26px; height: 3px; background: #62d6bf; }
+    .eyebrow span { padding-left: 13px; border-left: 1px solid #64818b; color: #cedbe4; }
+    h1 {
+        margin: 12px 0 4px;
+        font: 700 clamp(2rem, 4vw, 3.48rem)/1.11 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+        letter-spacing: -.044em;
+    }
+    h1 b { font-weight: 350; color: #93acb8; }
+    h1 span { color: #ffcf75; }
+    header svg { width: 28%; max-width: 315px; }
+    .layout {
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: clamp(28px, 4vw, 56px);
+        align-items: start;
+        padding: 36px 0 70px;
+    }
+    aside, .path {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 17px;
+        box-shadow: 0 3px 8px #122b3c04, 0 9px 25px #122b3c03;
+    }
+    aside { position: sticky; top: 22px; max-height: calc(100vh - 44px); overflow: auto; padding: 12px; }
+    nav h2 { color: #647887; margin: 9px 12px 13px; }
+    nav ol, .path { list-style: none; }
+    nav ol { counter-reset: chapter; }
+    nav li { counter-increment: chapter; }
+    nav a {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        font-size: .91rem;
+        font-weight: 550;
+        color: var(--muted);
+        min-height: 42px;
+        padding: 7px 12px;
+        border-radius: 9px;
+    }
+    nav a::before, section h2::before {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        content: counter(chapter, decimal-leading-zero);
+    }
+    nav a::before { color: #738795; font-size: .76rem; letter-spacing: .04em; }
+    nav a:hover { background: #f2f7f8; color: var(--ink); }
+    nav a[aria-current], nav a[aria-current]::before { background: var(--mint); color: var(--teal); font-weight: 700; }
+    select { display: none; }
+    .toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        border-top: 1px solid var(--line);
+        padding: 17px 12px 7px;
+        font-size: .9rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .toggle input {
+        appearance: none;
+        margin: 0;
+        width: 36px;
+        height: 21px;
+        padding: 3px;
+        background: #748695;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+    .toggle input::before {
+        content: "";
+        display: block;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: white;
+    }
+    .toggle input:checked { background: var(--teal); }
+    .toggle input:checked::before { transform: translateX(15px); }
+    main { counter-reset: chapter; }
+    section { counter-increment: chapter; scroll-margin-top: 26px; }
+    section + section { margin-top: 38px; }
+    section h2 {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        font-size: clamp(1.45rem, 2.1vw, 1.83rem);
+        letter-spacing: -.03em;
+        line-height: 1.2;
+        margin: 0 0 17px;
+    }
+    section h2::before {
+        font-size: .95rem;
+        color: var(--teal);
+        border-right: 2px solid #aacfc9;
+        padding-right: 14px;
+        letter-spacing: .05em;
+    }
+    .path { overflow: hidden; }
+    .path > li { position: relative; padding: 21px 26px 22px 82px; }
+    .path > li + li { border-top: 1px solid var(--line); }
+    .path > li::before {
+        content: "ML";
+        position: absolute;
+        top: 17px;
+        left: 24px;
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        font-size: .8rem;
+        font-weight: 750;
+        color: var(--teal);
+        background: var(--mint);
+    }
+    h3 {
+        font-size: 1.17rem;
+        letter-spacing: -.015em;
+        line-height: 1.45;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 12px;
+    }
+    .path ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 26px;
+        row-gap: 5px;
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: .95rem;
+    }
+    .path ul li { margin-left: 16px; padding-left: 1px; overflow-wrap: anywhere; }
+    .path ul li::marker { color: #5f9a98; font-size: .85em; }
+    .path > .stat { background: var(--cream); box-shadow: inset 4px 0 #f2b449; }
+    .path > .stat::before {
+        content: "\03a3";
+        font: bold 1.45rem Georgia, serif;
+        background: #ffe3a6;
+        color: var(--gold);
+    }
+    .stat h3 { color: #623704; }
+    .stat ul { color: #654f33; }
+    .stat ul li::marker { color: #b67a1c; }
+    .tag {
+        color: var(--gold);
+        background: #ffebc1;
+        border: 1px solid #f5d696;
+        border-radius: 6px;
+        font-size: .63rem;
+        letter-spacing: .105em;
+        padding: 2px 7px;
+    }
+    .top { display: block; width: fit-content; margin: 30px auto 0; font-weight: 650; color: var(--teal); }
+    .top:hover { text-decoration: underline; }
+    @media screen {
+        .layout:has(#subtopics:not(:checked)) .path ul { display: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
+        .toggle input::before { transition: transform .16s ease; }
+    }
+    @media (max-width: 1000px) {
+        .layout { grid-template-columns: 224px minmax(0, 1fr); }
+        nav a { font-size: .86rem; gap: 9px; padding-inline: 8px; }
+        .path > li { padding-inline: 70px 20px; }
+        .path > li::before { left: 17px; }
+        .path ul { column-gap: 15px; }
+    }
+    @media (max-width: 860px) {
+        header .wrap { min-height: 142px; }
+        .layout { display: block; padding-top: 0; }
+        aside { margin-bottom: 24px; }
+        nav ol { display: grid; grid-template-columns: 1fr 1fr; }
+        aside:has(option) {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-radius: 0 0 13px 13px;
+            overflow: visible;
+        }
+        aside:not(:has(option)) { position: static; }
+        nav:has(option) { flex: 1; min-width: 0; }
+        nav:has(option) :is(ol, h2) { display: none; }
+        nav select:has(option) {
+            display: block;
+            width: 100%;
+            max-width: 325px;
+            padding: 7px 5px;
+            border: 1px solid #c5d7d8;
+            border-radius: 7px;
+            font: 650 .9rem "Segoe UI", system-ui, sans-serif;
+            color: var(--teal);
+            background: #f2faf8;
+        }
+        .toggle { margin: 0; padding: 0; border: none; }
+        section { scroll-margin-top: 82px; }
+    }
+    @media (max-width: 620px) {
+        header .wrap { position: relative; padding: 25px 0; }
+        header svg { position: absolute; right: 0; bottom: 20px; width: 29%; }
+        h1 { font-size: clamp(1.85rem, 7.7vw, 2.65rem); margin-bottom: 0; }
+        h1 span { display: block; }
+        .eyebrow { font-size: .62rem; gap: 8px; }
+        .eyebrow::before { width: 16px; }
+        .eyebrow span { padding-left: 8px; }
+        aside { padding: 10px; }
+        .toggle { font-size: .79rem; gap: 7px; }
+        nav select:has(option) { font-size: .84rem; }
+        section + section { margin-top: 28px; }
+        section h2 { font-size: 1.34rem; gap: 11px; margin-bottom: 14px; }
+        section h2::before { padding-right: 11px; }
+        h3 { font-size: 1.04rem; gap: 5px 9px; line-height: 1.35; }
+        .path > li { padding: 19px 15px 19px 57px; }
+        .path > li::before { top: 16px; left: 14px; width: 30px; height: 30px; font-size: .69rem; border-radius: 9px; }
+        .path > .stat::before { font-size: 1.17rem; }
+        .path ul { grid-template-columns: minmax(0, 1fr); row-gap: 4px; font-size: .905rem; }
+        .tag { font-size: .57rem; }
+    }
+    @media (max-width: 445px) {
+        header svg { width: 32%; bottom: 12px; }
+    }
+    @media print {
+        @page { margin: 14mm; }
+        body { background: white; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        .wrap { width: 100%; }
+        aside, header svg, .top { display: none; }
+        header, h1, h1 span, h1 b, .eyebrow, .eyebrow span { color: var(--ink); background: none; }
+        header .wrap { min-height: 0; }
+        h1 { font-size: 22pt; }
+        .layout { display: block; padding: 18px 0 0; }
+        section { break-inside: avoid; }
+        section + section { margin-top: 20px; }
+        section h2 { font-size: 15pt; margin-bottom: 9px; }
+        .path { border-radius: 8px; box-shadow: none; }
+        .path > li { break-inside: avoid; padding: 10px 14px 10px 52px; }
+        .path > li::before { width: 27px; height: 27px; left: 13px; top: 8px; font-size: 8pt; }
+        .path > .stat::before { font-size: 13pt; }
+        .path ul { grid-template-columns: 1fr 1fr; font-size: 9pt; margin-top: 4px; gap: 2px 16px; }
+        h3 { font-size: 11pt; }
+    }
+</style>
+</head>
+<body id="top">
+<header>
+    <div class="wrap">
+        <div>
+            <div class="eyebrow">scikit-learn <span>2027 learning path</span></div>
+            <h1>Machine Learning <b>+</b> <span>Statistics</span></h1>
+        </div>
+        <svg viewBox="0 0 330 148" fill="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="bars" x1="0" y1="0" x2="0" y2="1">
+                    <stop stop-color="#65decc" stop-opacity=".78"/>
+                    <stop offset="1" stop-color="#3aa7b1" stop-opacity=".18"/>
+                </linearGradient>
+                <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">
+                    <circle cx="1" cy="1" r="1" fill="#b9eceb" opacity=".24"/>
+                </pattern>
+            </defs>
+            <rect x="8" y="8" width="318" height="128" fill="url(#grid)"/>
+            <path d="M14 128H322" stroke="#71bfbd" opacity=".46"/>
+            <g fill="url(#bars)">
+                <rect x="32" y="118" width="20" height="10" rx="3"/>
+                <rect x="57" y="110" width="20" height="18" rx="3"/>
+                <rect x="82" y="91" width="20" height="37" rx="3"/>
+                <rect x="107" y="64" width="20" height="64" rx="3"/>
+                <rect x="132" y="49" width="20" height="79" rx="3"/>
+                <rect x="157" y="24" width="20" height="104" rx="3"/>
+                <rect x="182" y="36" width="20" height="92" rx="3"/>
+                <rect x="207" y="68" width="20" height="60" rx="3"/>
+                <rect x="232" y="82" width="20" height="46" rx="3"/>
+                <rect x="257" y="112" width="20" height="16" rx="3"/>
+                <rect x="282" y="119" width="20" height="9" rx="3"/>
+            </g>
+            <path d="M11 124C106 124 108 31 167 31S228 124 323 124" stroke="#ffcf75" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M167 31V128" stroke="#ffe4ad" stroke-dasharray="4 5" opacity=".85"/>
+            <circle cx="167" cy="31" r="5" fill="#ffcf75" stroke="#183d49" stroke-width="2"/>
+        </svg>
+    </div>
+</header>
+<div class="wrap layout">
+    <aside>
+        <nav aria-label="Learning path">
+            <h2>Contents</h2>
+            <ol>
+                <li><a href="#foundations" aria-current="location">ML foundations</a></li>
+                <li><a href="#exploration">Data exploration</a></li>
+                <li><a href="#features">Feature pipelines</a></li>
+                <li><a href="#regression">Regression</a></li>
+                <li><a href="#validation">Validation &amp; tuning</a></li>
+                <li><a href="#classification">Classification</a></li>
+                <li><a href="#decisions">Metrics &amp; thresholds</a></li>
+                <li><a href="#trees">Trees &amp; ensembles</a></li>
+                <li><a href="#unsupervised">PCA &amp; clustering</a></li>
+                <li><a href="#experiments">Testing &amp; monitoring</a></li>
+                <li><a href="#text">Text &amp; embeddings</a></li>
+                <li><a href="#genai">GenAI foundations</a></li>
+            </ol>
+            <select aria-label="Jump to section"></select>
+        </nav>
+        <label class="toggle">Subtopics <input type="checkbox" role="switch" id="subtopics" checked></label>
+    </aside>
+    <main>
+        <section id="foundations">
+            <h2>ML foundations</h2>
+            <ol class="path">
+                <li>
+                    <h3>Problem framing</h3>
+                    <ul>
+                        <li>Supervised &amp; unsupervised learning</li>
+                        <li>Regression, classification &amp; clustering</li>
+                        <li>Features, targets &amp; observation units</li>
+                        <li>Prediction time &amp; success metrics</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Sampling &amp; bias <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Population &amp; sample</li>
+                        <li>Random &amp; stratified sampling</li>
+                        <li>Independent &amp; repeated observations</li>
+                        <li>Selection &amp; survivorship bias</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Dataset splitting</h3>
+                    <ul>
+                        <li>Training, validation &amp; test sets</li>
+                        <li>Random &amp; stratified splits</li>
+                        <li>Group-based &amp; chronological splits</li>
+                        <li>Target leakage &amp; data leakage</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="exploration">
+            <h2>Data exploration</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Descriptive statistics <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Numerical &amp; categorical variables</li>
+                        <li>Nominal &amp; ordinal scales</li>
+                        <li>Mean, median &amp; mode</li>
+                        <li>Variance &amp; standard deviation</li>
+                        <li>Percentiles, quartiles &amp; IQR</li>
+                        <li>Skewness &amp; outliers</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Exploratory data analysis</h3>
+                    <ul>
+                        <li>NumPy &amp; pandas summaries</li>
+                        <li>SQL joins &amp; grouped aggregates</li>
+                        <li>Missing values &amp; duplicates</li>
+                        <li>Histograms, bar charts &amp; box plots</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Relationships between variables <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Probability rules &amp; independence</li>
+                        <li>Joint, marginal &amp; conditional probability</li>
+                        <li>Covariance</li>
+                        <li>Pearson &amp; Spearman correlation</li>
+                        <li>Contingency tables &amp; conditional rates</li>
+                        <li>Confounding &amp; correlation vs. causation</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Feature analysis</h3>
+                    <ul>
+                        <li>Feature&ndash;target relationships</li>
+                        <li>Scatter plots &amp; correlation heatmaps</li>
+                        <li>Segment comparisons</li>
+                        <li>Redundant predictors</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="features">
+            <h2>Feature pipelines</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Distributions &amp; scale <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Discrete &amp; continuous random variables</li>
+                        <li>Probability mass, density &amp; CDF</li>
+                        <li>Normal, lognormal &amp; Poisson distributions</li>
+                        <li>Z-scores &amp; robust measures of spread</li>
+                        <li>Long tails &amp; log transformations</li>
+                        <li>Missingness: MCAR, MAR &amp; MNAR</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Data preprocessing</h3>
+                    <ul>
+                        <li>Imputation &amp; missing-value indicators</li>
+                        <li>One-hot &amp; ordinal encoding</li>
+                        <li>Standardization &amp; min-max scaling</li>
+                        <li>Robust scaling</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Feature engineering</h3>
+                    <ul>
+                        <li>Interaction &amp; polynomial terms</li>
+                        <li>Binning &amp; transformations</li>
+                        <li>Date, time &amp; cyclical features</li>
+                        <li>Group aggregates &amp; lag features</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>scikit-learn pipelines</h3>
+                    <ul>
+                        <li>Estimators &amp; transformers</li>
+                        <li>fit, transform &amp; predict</li>
+                        <li>ColumnTransformer</li>
+                        <li>Pipeline &amp; fold-wise preprocessing</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="regression">
+            <h2>Regression</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Expected values &amp; loss <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Expectation &amp; conditional mean</li>
+                        <li>Conditional median</li>
+                        <li>Absolute &amp; squared error</li>
+                        <li>Ordinary least squares</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Linear regression</h3>
+                    <ul>
+                        <li>Mean &amp; median baselines</li>
+                        <li>Feature vectors &amp; design matrices</li>
+                        <li>Dot products &amp; matrix multiplication</li>
+                        <li>Simple &amp; multiple regression</li>
+                        <li>Coefficients &amp; intercept</li>
+                        <li>Loss minimization &amp; gradient descent</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Optimization &amp; incremental learning</h3>
+                    <ul>
+                        <li>Partial derivatives, gradients &amp; chain rule</li>
+                        <li>Batch &amp; mini-batch updates</li>
+                        <li>Stochastic gradient descent (SGD)</li>
+                        <li>Learning rate &amp; convergence</li>
+                        <li>Epochs &amp; iterations</li>
+                        <li>SGDRegressor &amp; partial_fit</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Regression diagnostics <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Linearity &amp; residual patterns</li>
+                        <li>Independence of errors</li>
+                        <li>Homoscedasticity &amp; heteroscedasticity</li>
+                        <li>Multicollinearity &amp; VIF</li>
+                        <li>Influential observations</li>
+                        <li>Residual normality for inference</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Regression evaluation</h3>
+                    <ul>
+                        <li>Mean absolute error (MAE)</li>
+                        <li>Mean squared error (MSE)</li>
+                        <li>Root mean squared error (RMSE)</li>
+                        <li>R&sup2; &amp; residual plots</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Nonlinear regression</h3>
+                    <ul>
+                        <li>Polynomial regression</li>
+                        <li>Support vector regression (SVR)</li>
+                        <li>RBF kernels &amp; feature scaling</li>
+                        <li>SVR parameters: C, epsilon &amp; gamma</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="validation">
+            <h2>Validation &amp; tuning</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Bias &amp; variance <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Estimator bias</li>
+                        <li>Estimator variance</li>
+                        <li>Irreducible noise</li>
+                        <li>Bias&ndash;variance trade-off</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Generalization &amp; regularization</h3>
+                    <ul>
+                        <li>Underfitting &amp; overfitting</li>
+                        <li>L1 &amp; L2 vector norms</li>
+                        <li>Ridge regression (L2)</li>
+                        <li>Lasso regression (L1)</li>
+                        <li>Elastic Net</li>
+                        <li>Regularization strength</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Sampling variability <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Sampling distributions</li>
+                        <li>Law of large numbers</li>
+                        <li>Central limit theorem</li>
+                        <li>Standard error</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Cross-validation</h3>
+                    <ul>
+                        <li>KFold &amp; StratifiedKFold</li>
+                        <li>GroupKFold</li>
+                        <li>TimeSeriesSplit</li>
+                        <li>Learning &amp; validation curves</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Model selection</h3>
+                    <ul>
+                        <li>Feature selection within folds</li>
+                        <li>Parameters &amp; hyperparameters</li>
+                        <li>GridSearchCV &amp; RandomizedSearchCV</li>
+                        <li>Final holdout evaluation</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="classification">
+            <h2>Classification</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Probability &amp; Bayes' theorem <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Law of total probability</li>
+                        <li>Conditional independence</li>
+                        <li>Prior, likelihood &amp; posterior</li>
+                        <li>Bayes' theorem</li>
+                        <li>Categorical &amp; multinomial distributions</li>
+                        <li>Maximum a posteriori (MAP) estimation</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Naive Bayes</h3>
+                    <ul>
+                        <li>Gaussian Naive Bayes</li>
+                        <li>Multinomial Naive Bayes</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Binary outcomes &amp; likelihood <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Bernoulli &amp; binomial distributions</li>
+                        <li>Odds &amp; log-odds</li>
+                        <li>Log-likelihood</li>
+                        <li>Maximum likelihood estimation</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Logistic regression</h3>
+                    <ul>
+                        <li>Binary &amp; multiclass classification</li>
+                        <li>Sigmoid &amp; softmax</li>
+                        <li>Decision boundaries</li>
+                        <li>predict_proba &amp; log loss</li>
+                        <li>SGDClassifier with log loss</li>
+                        <li>Online classification with partial_fit</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Neighbors &amp; support vectors</h3>
+                    <ul>
+                        <li>Euclidean &amp; Manhattan distances</li>
+                        <li>K-nearest neighbors (KNN)</li>
+                        <li>Support vector machines (SVM)</li>
+                        <li>Margins &amp; kernels</li>
+                        <li>LinearSVC &amp; squared hinge loss</li>
+                        <li>SVC &amp; RBF kernels</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="decisions">
+            <h2>Metrics &amp; thresholds</h2>
+            <ol class="path">
+                <li>
+                    <h3>Classification metrics</h3>
+                    <ul>
+                        <li>Dummy classifier &amp; confusion matrix</li>
+                        <li>Accuracy &amp; balanced accuracy</li>
+                        <li>Precision, recall &amp; specificity</li>
+                        <li>F1 score &amp; multiclass averaging</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Base rates &amp; decision costs <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Class prevalence</li>
+                        <li>False-positive &amp; false-negative rates</li>
+                        <li>Probability calibration</li>
+                        <li>Expected misclassification cost</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Ranking &amp; probability evaluation</h3>
+                    <ul>
+                        <li>ROC curve &amp; ROC-AUC</li>
+                        <li>Precision&ndash;recall curve</li>
+                        <li>Average precision &amp; precision at k</li>
+                        <li>Calibration curves &amp; Brier score</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Class imbalance &amp; decision thresholds</h3>
+                    <ul>
+                        <li>Class weights</li>
+                        <li>Training-fold resampling</li>
+                        <li>CalibratedClassifierCV</li>
+                        <li>Threshold tuning on validation data</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="trees">
+            <h2>Trees &amp; ensembles</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Split criteria <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Gini impurity</li>
+                        <li>Entropy</li>
+                        <li>Information gain</li>
+                        <li>Variance reduction</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Decision trees</h3>
+                    <ul>
+                        <li>Classification &amp; regression trees</li>
+                        <li>Recursive splitting</li>
+                        <li>Depth &amp; minimum leaf size</li>
+                        <li>Cost-complexity pruning</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Bootstrap sampling <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Sampling with replacement</li>
+                        <li>Out-of-bag samples</li>
+                        <li>Correlation between estimators</li>
+                        <li>Variance of averaged predictions</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Bagging &amp; random forests</h3>
+                    <ul>
+                        <li>Bootstrap aggregation</li>
+                        <li>Random feature subsets</li>
+                        <li>Number of trees</li>
+                        <li>Out-of-bag evaluation</li>
+                        <li>RandomForestClassifier</li>
+                        <li>RandomForestRegressor</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Gradient boosting</h3>
+                    <ul>
+                        <li>Sequential trees &amp; loss gradients</li>
+                        <li>Learning rate &amp; iterations</li>
+                        <li>Early stopping</li>
+                        <li>Histogram gradient boosting</li>
+                        <li>GradientBoostingClassifier</li>
+                        <li>GradientBoostingRegressor</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Voting &amp; stacking</h3>
+                    <ul>
+                        <li>Hard &amp; soft voting</li>
+                        <li>VotingClassifier &amp; VotingRegressor</li>
+                        <li>Out-of-fold predictions</li>
+                        <li>StackingClassifier &amp; StackingRegressor</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="unsupervised">
+            <h2>PCA &amp; clustering</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Multivariate variation <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Covariance matrix</li>
+                        <li>Correlation matrix</li>
+                        <li>Eigenvalues &amp; eigenvectors</li>
+                        <li>Explained variance</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Principal component analysis (PCA)</h3>
+                    <ul>
+                        <li>Centering &amp; scaling</li>
+                        <li>Principal components</li>
+                        <li>Singular value decomposition (SVD)</li>
+                        <li>Randomized SVD for PCA</li>
+                        <li>Dimensionality reduction</li>
+                        <li>Component selection</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Clustering</h3>
+                    <ul>
+                        <li>K-means &amp; centroids</li>
+                        <li>MiniBatchKMeans</li>
+                        <li>DBSCAN &amp; HDBSCAN</li>
+                        <li>Hierarchical clustering &amp; linkage</li>
+                        <li>Inertia &amp; silhouette score</li>
+                        <li>Cluster stability</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Mixture distributions <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Multivariate normal distribution</li>
+                        <li>Component means &amp; covariances</li>
+                        <li>Mixture weights</li>
+                        <li>Posterior membership probabilities</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Gaussian mixture models (GMM)</h3>
+                    <ul>
+                        <li>Soft clustering with GaussianMixture</li>
+                        <li>Expectation-maximization (EM)</li>
+                        <li>Covariance types</li>
+                        <li>Component selection with AIC &amp; BIC</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="experiments">
+            <h2>Testing &amp; monitoring</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Estimation &amp; uncertainty <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Point estimates &amp; confidence intervals</li>
+                        <li>Bootstrap intervals</li>
+                        <li>Confidence vs. prediction intervals</li>
+                        <li>Absolute &amp; relative effect sizes</li>
+                        <li>Paired vs. independent samples</li>
+                        <li>Nonparametric &amp; permutation tests</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Model comparison &amp; interpretation</h3>
+                    <ul>
+                        <li>Performance differences vs. baseline</li>
+                        <li>Subgroup errors &amp; fairness</li>
+                        <li>Permutation importance</li>
+                        <li>Partial dependence plots</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Hypothesis testing <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Null &amp; alternative hypotheses</li>
+                        <li>P-values &amp; significance levels</li>
+                        <li>Type I &amp; Type II errors</li>
+                        <li>Power, sample size &amp; detectable effect</li>
+                        <li>Welch's t-test &amp; proportion tests</li>
+                        <li>Chi-square tests &amp; multiple testing</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>A/B testing for models</h3>
+                    <ul>
+                        <li>Random assignment &amp; control groups</li>
+                        <li>Primary &amp; guardrail metrics</li>
+                        <li>Stopping rules</li>
+                        <li>Statistical vs. practical significance</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Model monitoring</h3>
+                    <ul>
+                        <li>Data quality &amp; schema checks</li>
+                        <li>Training&ndash;serving consistency</li>
+                        <li>Data drift &amp; concept drift</li>
+                        <li>Performance tracking &amp; retraining</li>
+                        <li>Data, model &amp; experiment versioning</li>
+                        <li>Reproducible training &amp; inference</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="text">
+            <h2>Text &amp; embeddings</h2>
+            <ol class="path">
+                <li class="stat">
+                    <h3>Word frequencies &amp; associations <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Term frequency &amp; document frequency</li>
+                        <li>Inverse document frequency</li>
+                        <li>Word co-occurrence probabilities</li>
+                        <li>Mutual information</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Text preprocessing &amp; vectorization</h3>
+                    <ul>
+                        <li>Text normalization &amp; tokenization</li>
+                        <li>Word &amp; character n-grams</li>
+                        <li>Bag of words &amp; CountVectorizer</li>
+                        <li>TF-IDF &amp; TfidfVectorizer</li>
+                        <li>Sparse matrices &amp; HashingVectorizer</li>
+                        <li>Latent semantic analysis with TruncatedSVD</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Text classification</h3>
+                    <ul>
+                        <li>MultinomialNB baseline</li>
+                        <li>TF-IDF with LinearSVC</li>
+                        <li>Streaming text with SGDClassifier</li>
+                        <li>Macro-F1 &amp; per-class errors</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Embeddings &amp; semantic search</h3>
+                    <ul>
+                        <li>Word &amp; sentence embeddings</li>
+                        <li>Vector normalization &amp; cosine similarity</li>
+                        <li>Sparse vs. dense retrieval</li>
+                        <li>Nearest-neighbor search &amp; vector indexes</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <section id="genai">
+            <h2>GenAI foundations</h2>
+            <ol class="path">
+                <li>
+                    <h3>Neural network training</h3>
+                    <ul>
+                        <li>PyTorch tensors &amp; autograd</li>
+                        <li>Layers &amp; activation functions</li>
+                        <li>Forward pass &amp; backpropagation</li>
+                        <li>SGD with momentum</li>
+                        <li>Adam &amp; AdamW</li>
+                        <li>Dropout &amp; early stopping</li>
+                    </ul>
+                </li>
+                <li class="stat">
+                    <h3>Information theory &amp; token prediction <span class="tag">Statistics</span></h3>
+                    <ul>
+                        <li>Conditional next-token probabilities</li>
+                        <li>Probability chain rule</li>
+                        <li>Entropy &amp; cross-entropy</li>
+                        <li>Negative log-likelihood</li>
+                        <li>KL divergence</li>
+                        <li>Perplexity</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Transformers &amp; large language models</h3>
+                    <ul>
+                        <li>Subword tokenization &amp; context windows</li>
+                        <li>Token embeddings &amp; positional encoding</li>
+                        <li>Self-attention &amp; multi-head attention</li>
+                        <li>Transformer blocks &amp; causal masking</li>
+                        <li>Temperature &amp; top-p sampling</li>
+                        <li>Prompting &amp; structured outputs</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>Retrieval-augmented generation (RAG)</h3>
+                    <ul>
+                        <li>Document chunking &amp; indexing</li>
+                        <li>Hybrid retrieval &amp; reranking</li>
+                        <li>Context selection &amp; grounding</li>
+                        <li>Citations &amp; abstention</li>
+                    </ul>
+                </li>
+                <li>
+                    <h3>AI application evaluation</h3>
+                    <ul>
+                        <li>Recall at k &amp; mean reciprocal rank</li>
+                        <li>Answer correctness &amp; groundedness</li>
+                        <li>Structured output &amp; tool-call accuracy</li>
+                        <li>Latency &amp; cost per request</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+        <a class="top" href="AI-GenAI-Engineering-Companion.html">AI &amp; GenAI engineering companion &rarr;</a>
+        <a class="top" href="#top">Back to top &uarr;</a>
+    </main>
+</div>
+<script>
+    const menu = document.querySelector("nav select");
+    const links = [...document.querySelectorAll("nav a")];
+    const sections = links.map(link => document.querySelector(link.hash));
+    links.forEach((link, index) => {
+        const number = String(index + 1).padStart(2, "0");
+        menu.add(new Option(`${number}  ${link.textContent}`, link.hash));
+    });
+    menu.addEventListener("change", () => { location.hash = menu.value; });
+
+    let current = 0;
+    function updateSection() {
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const boundary = Math.max(90, window.innerHeight * 0.22);
+        let next = sections.length - 1;
+        while (!atEnd && next > 0 && sections[next].getBoundingClientRect().top > boundary) {
+            next--;
+        }
+        if (current !== next) {
+            links[current].removeAttribute("aria-current");
+            links[next].setAttribute("aria-current", "location");
+            menu.selectedIndex = next;
+            current = next;
+        }
+    }
+    window.addEventListener("scroll", updateSection, { passive: true });
+    window.addEventListener("resize", updateSection);
+    document.getElementById("subtopics").addEventListener("change", updateSection);
+    updateSection();
+</script>
+</body>
+</html>
